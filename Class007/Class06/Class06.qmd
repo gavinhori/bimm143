@@ -1,0 +1,300 @@
+---
+title: "Class 6: R functions"
+author: "Gavin Hori TSN: 200324257"
+format: pdf
+toc: true
+
+---
+
+## Background
+
+All functions in R have at least 3 things:
+
+- a *name* (we pick that and use it to call the function)
+- input *arguments* (one or more comma seperated inputs that go inside
+  the brackets when we call the function)
+- the *body* (the lines of R code that do the work of the function)
+
+## A first function
+
+Here we will create a function `add()` to add numbers together.
+
+> **Q1 a** Your first version of the function should add two input
+> numbers together. For example, add(4, 7) should return 11
+
+```{r}
+add <- function(x, y=0) {
+  x + y 
+  }
+```
+
+Let's test out new function
+
+```{r}
+add(1, 100)
+```
+
+```{r}
+add(10, 10)
+```
+
+```{r}
+add <- function(x, y=0, z=0) {
+  x + y + z
+  }
+```
+
+```{r}
+add(10, 10, 100)
+```
+
+> **Q1 b** For you second version, adapt your first function so it can
+> take a single input vector or two inputs as before. For example,
+> add(4, 7) and add( c(4,7,10) ).
+
+```{r}
+add <- function(x, y=0) {
+  sum(x, y) 
+  }
+```
+
+```{r}
+add( c(4,7,10))
+```
+
+> **Q1 c** Finally, on your own (outside of class) create a third
+> version of your function that can add any number of inputs that the
+> user provides. For example, add(1, 2, 3, -4) should return 2. Hint:
+> explore the ... (dots) argument or the base R function sum().
+
+For Homework!
+```{r}
+add <- function(...) {
+  sum(...)
+}
+add(1,2,3,-4)
+
+```
+
+## A generate DNA function
+
+Write a function generate_dna() that returns a random DNA sequence of a
+length specified by the user.
+
+> **Q2 a** Your first version should return a multi-element vector of
+> single character nucleotides. For example generate_dna(6) might return
+> "A", "T", "T", "G", "A", "C". \[1 pt\]
+
+Useful base R functions that you may (or may not) find useful for this
+lab include: `sample()`, `paste()`, `paste0()`, `if()`, `for()`,
+`sapply()`, `nchar()`, and `cat()`
+
+Thr `sample()` function looks useful. There are two **required
+arguments** (i.e inputs I must give that don't have a default value)
+
+```{r}
+sample(x=1:10, size=4)
+```
+
+We can use this with "A" "C" "G" and "T" as input x to make random
+nucleotide sequences:
+
+```{r}
+sample(x=c("A","C","G","T"), size=15, replace=TRUE)
+```
+
+Cool! We have a working snipped of code that does something useful! This
+can serve as the "body" of our first `generate_dna` function.
+
+```{r}
+generate_dna <- function(len) {
+  sample(x=c("A","C","G","T"), size=len, replace=TRUE)
+  }
+```
+
+```{r}
+generate_dna(60)
+```
+
+> **Q2 b.** Your second version should optionally be able to return
+> either a multi-element vector of single character nucleotides (as
+> before) or a single character string (not a vector of single letters
+> but a singe vector of multiple letters). For example "AAGGCTG". \[1
+> pt\]
+
+```{r}
+paste( c("A","C","A"), collapse= "" )
+```
+
+```{r}
+flag <- FALSE
+if(flag) {
+  cat("Look at me! We are in here!")
+} else {
+  cat("NOoooo!")
+}
+
+```
+
+Let's combine these two things into our new improved function:
+
+```{r}
+generate_dna <- function(len, collapse=FALSE) {
+  
+  # Multi-element nucleotide
+  s <- sample(x=c("A","C","G","T"), size=len, replace=TRUE )
+  
+  if(collapse) {
+  # Make a single element vector
+  s <- paste( s, collapse = "")
+  #cat("You picked TRUE!!!")
+  }
+  return(s)
+}
+```
+
+```{r}
+generate_dna(6, collapse=F)
+generate_dna(6, collapse=T)
+generate_dna(6)
+```
+
+> **2 c.** Finally, create a final version of your function that prints
+> out a FASTA format sequence with an id line indicating the sequence
+> length. For example:
+
+```{r}
+len <- 90
+paste(">Length", len, sep = "")
+```
+
+```{r}
+generate_dna <- function(len, fasta=FALSE) {
+  
+  # Multi-element nucleotide
+  s <- sample(x=c("A","C","G","T"), size=len, replace=TRUE )
+  
+  if(fasta) {
+  id <- paste(">Length", len, sep = "")
+  # Make a single element vector
+  s <- paste( s, collapse = "")
+  ##Add a fasta > id line
+  id <- paste(">length", len, sep="")
+  s <- paste(id, s, sep="\n")
+  cat(s)
+  }
+  return(s)
+}
+```
+
+```{r}
+x <- generate_dna(10, fasta=T)
+```
+
+## A New generate protein function
+
+> **Q3** Write a function `generate_protein()` that returns a random
+> peptide/protein sequence of a length specified by the user. For
+> example `generate_protein(6)` might return "WQRTAG".
+
+```{r}
+generate_protein <- function(len, fasta=TRUE) {
+## From page 1 of lab sheet
+aa <- c("A", "R", "N", "D", "C", "E", "Q", "G", "H", "I", "L", "K", "M", "F", "P", "S",
+"T", "W", "Y", "V")
+  # Multi- element amino-acids vector
+  s <- sample(x=aa, size=len, replace = TRUE)
+  
+  if(fasta) {
+  # Make a single element vector
+  s <- paste(s, collapse = "")
+  
+    ## Add me a FASTA >id line
+    id <- paste(">length", len, sep="")
+    s <- paste(id,s,"\n",sep="\n")
+    cat(s)
+  }
+return(s)
+  }
+```
+
+> **Q4.** Generate random protein sequences of length 6 to 13
+
+```{r}
+x <- generate_protein(6, fasta=T)
+x <- generate_protein(7, fasta=T)
+x <- generate_protein(8, fasta=T)
+x <- generate_protein(9, fasta=T)
+x <- generate_protein(10, fasta=T)
+x <- generate_protein(11, fasta=T)
+x <- generate_protein(12, fasta=T)
+x <- generate_protein(13, fasta=T)
+```
+
+```{r}
+for(i in 6:13) {
+  cat(i, "\n")
+}
+```
+
+We can do this with a for() loop.
+
+```{r}
+for (len in 6:13) {
+  x <- generate_protein(len, fasta=T)
+}
+```
+
+```{r}
+
+```
+> **Q5.** Take your FASTA-formatted peptides from Q4 and run them as a
+single BLASTp search against the Non-redundant protein sequences (nr)
+database at https://blast.ncbi.nlm.nih.gov/.
+
+
+| Length | %cov | %side | Unique Y/N |
+|--------|------|-------|------------|
+|    6   | 100% | 100%  |    N       |
+|    7   | 75%  | 92%   |    Y       |
+|    8   |64.71%| 100%  |    Y       |
+|    9   |81.82%| 73%   |    Y       |
+|    10  |76.92%| 81%   |    Y       |
+|    11  |91.67%| 71%   |    Y       |
+|    12  | 80%  | 83%   |    Y       |
+|    13  |83.33%| 85%   |    Y       |
+
+
+```{sapply(3:13, generate_protein, fasta=T)}
+```
+
+
+> **Q5 a.** At which sequence length do your randomly generated peptides start to look “unique in nature”
+(i.e. no 100% coverage + 100% identity hit)? [1 pt]
+
+Randomly generated sequences start to look "unique in nature" at the 7 amino acid sequence length. The only sequence that does not appear "unique in nature" is the first, which has a length of 6 amino acids.
+
+> **Q5 b.** Speculate why very short random peptides are almost always found in nr, while longer ones
+typically are not. Your answer should refer both to the size of the sequence space (20𝐿 for a
+peptide of length 𝐿) and to the size of the known protein universe. [1 pt]
+
+Short peptides, are more likely to already be present in the nr database becasue there are few possible sequences with a short number of amino acids. A peptide with that has a length of L, has 20 to the power of L possible sequences. As the length of the peptide increases, the amount of possible sequences increases, which decreases the probability of the sequence already being in the database. 
+
+
+> **Q6.** your findings to immunology (MHC class II and T-cell
+activation)
+
+>In 3–6 sentences total and using your Q5 data and the reasoning from Q5b, what do you think
+this minimum length is and why might it be a bad design choice for the immune system to present
+very short peptides? [3 pt]
+
+From my BLAST results a amino acid needs to be at least 7 amino acids in length before it can appear to be "unique in nature". In MHC class II, molecules are usually longer in peptide number. This is because longer peptide sequences with longer length are more specified and unique. If MCH class II had shorter peptide sequences, it would be more likely for different proteins to contain the same sequence. This could become an issue if the body's own protein and foreign proteins had the same sequence because it would make it difficult for the body's own immune system to distinguish differences from pathogens. 
+
+
+
+
+
+
+
+
+
